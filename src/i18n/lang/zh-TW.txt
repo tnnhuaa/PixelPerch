@@ -805,3 +805,11 @@ Older days go at the next start or the next day	更早的記錄會在下次啟�
 2 years	2 年
 Compact status icons	緊湊狀態圖示
 Less space between the status icons, without smaller icons	縮小狀態圖示之間的間距，保持圖示大小不變
+Allow camera access in Windows Settings.	請在 Windows 設定中允許存取相機。
+Camera on	相機已開啟
+Camera unavailable. Check the connection and permissions.	無法使用相機。請檢查連線和權限。
+Quick Mirror	隨身鏡
+Starting camera…	正在啟動相機…
+The camera only starts when you turn it on.	只有在手動開啟時才會啟動相機。
+Turn off camera	關閉相機
+Turn on camera	開啟相機

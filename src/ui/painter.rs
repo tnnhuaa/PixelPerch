@@ -418,6 +418,16 @@ impl Painter<'_> {
         });
     }
 
+    /// Reflect only the camera image, independently of the reading direction.
+    pub fn reflected_image(&mut self, bmp: &ID2D1Bitmap1, r: RectF, radius: f32) {
+        self.upright(r, |p, r| {
+            let axis = 2.0 * r.x + r.w;
+            p.flip(axis);
+            p.image(bmp, r, radius);
+            p.flip(axis);
+        });
+    }
+
     /// Draws a bitmap scaled to fill `r`, with rounded corners.
     pub fn image(&mut self, bmp: &ID2D1Bitmap1, r: RectF, radius: f32) {
         self.upright(r, |p, r| unsafe {

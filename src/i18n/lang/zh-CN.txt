@@ -805,3 +805,11 @@ Older days go at the next start or the next day	更早的记录会在下次启�
 2 years	2 年
 Compact status icons	紧凑状态图标
 Less space between the status icons, without smaller icons	缩小状态图标之间的间距，保持图标大小不变
+Allow camera access in Windows Settings.	请在 Windows 设置中允许访问摄像头。
+Camera on	摄像头已开启
+Camera unavailable. Check the connection and permissions.	摄像头不可用。请检查连接和权限。
+Quick Mirror	随身镜
+Starting camera…	正在启动摄像头…
+The camera only starts when you turn it on.	只有手动开启时才会启动摄像头。
+Turn off camera	关闭摄像头
+Turn on camera	开启摄像头

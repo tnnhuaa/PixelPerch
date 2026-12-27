@@ -805,3 +805,11 @@ Older days go at the next start or the next day	Старое удаляется 
 2 years	2 года
 Compact status icons	Компактные значки состояния
 Less space between the status icons, without smaller icons	Меньше места между значками состояния без уменьшения их размера
+Allow camera access in Windows Settings.	Разрешите доступ к камере в параметрах Windows.
+Camera on	Камера включена
+Camera unavailable. Check the connection and permissions.	Камера недоступна. Проверьте подключение и разрешения.
+Quick Mirror	Зеркало
+Starting camera…	Запуск камеры…
+The camera only starts when you turn it on.	Камера запускается только при включении вручную.
+Turn off camera	Выключить камеру
+Turn on camera	Включить камеру

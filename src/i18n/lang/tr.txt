@@ -805,3 +805,11 @@ Older days go at the next start or the next day	Daha eski günler sonraki açıl
 2 years	2 yıl
 Compact status icons	Kompakt durum simgeleri
 Less space between the status icons, without smaller icons	Durum simgelerini küçültmeden aralarındaki boşluğu azaltır
+Allow camera access in Windows Settings.	Windows ayarlarında kamera erişimine izin verin.
+Camera on	Kamera açık
+Camera unavailable. Check the connection and permissions.	Kamera kullanılamıyor. Bağlantıyı ve izinleri kontrol edin.
+Quick Mirror	Hızlı ayna
+Starting camera…	Kamera başlatılıyor…
+The camera only starts when you turn it on.	Kamera yalnızca siz açtığınızda çalışır.
+Turn off camera	Kamerayı kapat
+Turn on camera	Kamerayı aç

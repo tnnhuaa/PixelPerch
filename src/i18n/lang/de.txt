@@ -805,3 +805,11 @@ Older days go at the next start or the next day	Älteres wird beim nächsten Sta
 2 years	2 Jahre
 Compact status icons	Kompakte Statussymbole
 Less space between the status icons, without smaller icons	Weniger Abstand zwischen den Statussymbolen, ohne sie zu verkleinern
+Allow camera access in Windows Settings.	Kamerazugriff in den Windows-Einstellungen erlauben.
+Camera on	Kamera an
+Camera unavailable. Check the connection and permissions.	Kamera nicht verfügbar. Verbindung und Berechtigungen prüfen.
+Quick Mirror	Spiegel
+Starting camera…	Kamera wird gestartet…
+The camera only starts when you turn it on.	Die Kamera startet nur, wenn du sie einschaltest.
+Turn off camera	Kamera ausschalten
+Turn on camera	Kamera einschalten

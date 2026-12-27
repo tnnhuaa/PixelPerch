@@ -806,3 +806,11 @@ Older days go at the next start or the next day	ימים ישנים יותר נ�
 2 years	שנתיים
 Compact status icons	סמלי מצב קומפקטיים
 Less space between the status icons, without smaller icons	פחות רווח בין סמלי המצב בלי להקטין אותם
+Allow camera access in Windows Settings.	יש לאפשר גישה למצלמה בהגדרות Windows.
+Camera on	המצלמה פועלת
+Camera unavailable. Check the connection and permissions.	המצלמה אינה זמינה. יש לבדוק את החיבור ואת ההרשאות.
+Quick Mirror	מראה מהירה
+Starting camera…	המצלמה מופעלת…
+The camera only starts when you turn it on.	המצלמה תפעל רק לאחר הפעלה ידנית.
+Turn off camera	כיבוי המצלמה
+Turn on camera	הפעלת המצלמה

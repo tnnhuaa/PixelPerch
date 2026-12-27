@@ -13,6 +13,7 @@ use crate::window::hotkeys::Hotkey;
 fn panel_words(id: PanelId) -> &'static str {
     match id {
         PanelId::ScreenTime => k!("Off: nothing is counted. It never leaves your PC."),
+        PanelId::Mirror => k!("The camera only starts when you turn it on."),
         _ => "",
     }
 }

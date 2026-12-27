@@ -805,3 +805,11 @@ Older days go at the next start or the next day	더 오래된 날은 다음 시�
 2 years	2년
 Compact status icons	촘촘한 상태 아이콘
 Less space between the status icons, without smaller icons	상태 아이콘의 크기는 그대로 두고 아이콘 사이 간격을 줄임
+Allow camera access in Windows Settings.	Windows 설정에서 카메라 액세스를 허용하세요.
+Camera on	카메라 켜짐
+Camera unavailable. Check the connection and permissions.	카메라를 사용할 수 없습니다. 연결과 권한을 확인하세요.
+Quick Mirror	빠른 거울
+Starting camera…	카메라 시작 중…
+The camera only starts when you turn it on.	카메라는 직접 켤 때만 작동합니다.
+Turn off camera	카메라 끄기
+Turn on camera	카메라 켜기

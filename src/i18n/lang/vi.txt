@@ -805,3 +805,11 @@ Older days go at the next start or the next day	Ngày cũ hơn bị xóa khi kh�
 2 years	2 năm
 Compact status icons	Biểu tượng trạng thái gọn hơn
 Less space between the status icons, without smaller icons	Giảm khoảng cách giữa các biểu tượng trạng thái mà không thu nhỏ chúng
+Allow camera access in Windows Settings.	Cho phép truy cập camera trong Cài đặt Windows.
+Camera on	Camera đang bật
+Camera unavailable. Check the connection and permissions.	Không dùng được camera. Kiểm tra kết nối và quyền truy cập.
+Quick Mirror	Gương nhanh
+Starting camera…	Đang bật camera…
+The camera only starts when you turn it on.	Camera chỉ hoạt động khi bạn chủ động bật.
+Turn off camera	Tắt camera
+Turn on camera	Bật camera

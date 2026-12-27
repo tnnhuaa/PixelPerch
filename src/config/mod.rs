@@ -298,8 +298,8 @@ impl Theme {
 }
 
 /// Every tab, in the usual order.
-pub const PANELS: [&str; 15] = [
-    "music", "search", "ai", "calendar", "todo", "notes", "widgets", "wallpapers", "tools", "shelf", "taskmgr", "screentime", "clipboard", "notifications", "controls",
+pub const PANELS: [&str; 16] = [
+    "music", "search", "ai", "calendar", "todo", "notes", "widgets", "wallpapers", "tools", "shelf", "taskmgr", "screentime", "clipboard", "notifications", "controls", "mirror",
 ];
 
 /// Which tabs there were when `panels` was written.
@@ -1008,7 +1008,8 @@ impl Default for Config {
             island: IslandCfg::default(),
             theme: "glass".into(),
             themes: BTreeMap::new(),
-            panels: PANELS.map(String::from).to_vec(),
+            // Keep camera features opt-in, including on a fresh install.
+            panels: PANELS.into_iter().filter(|&name| name != "mirror").map(String::from).collect(),
             panels_version: 0,
             popups: PopupsCfg::default(),
             music: MusicCfg::default(),
@@ -1377,7 +1378,7 @@ speed = \"quick\"
     #[test]
     fn empty_text_gives_defaults() {
         let c = parse("").unwrap();
-        assert_eq!(c.panels, PANELS);
+        assert_eq!(c.panels, Config::default().panels);
         assert_eq!(c.theme, "glass");
         assert!(!c.music.lyrics);
         assert_eq!(c.clipboard.max_items, 200);

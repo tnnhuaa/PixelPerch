@@ -23,6 +23,7 @@ Airplane mode
 All
 All apps
 All day
+Allow camera access in Windows Settings.
 Allow it in Windows Settings › Privacy & security › Notifications
 Alt+Space
 Alt+`
@@ -62,6 +63,8 @@ CPU
 Calendar
 Calm
 Camera
+Camera on
+Camera unavailable. Check the connection and permissions.
 Can't be read
 Cancel
 Caps Lock
@@ -480,6 +483,7 @@ Project page
 Push the pointer against the edge to bring the dock back
 Quick
 Quick Controls
+Quick Mirror
 Quick settings
 Quick settings button
 Quit
@@ -564,6 +568,7 @@ Start button
 Start on the dock
 Start settings
 Start with Windows
+Starting camera…
 Startup apps
 Startup, updates and where the island shows
 Sticky keys
@@ -602,6 +607,7 @@ The AI tab is full: hide one to add another.
 The Windows logo in your accent colour, or in Windows' blue
 The backup couldn't be restored. Nothing was changed.
 The backup couldn't be saved.
+The camera only starts when you turn it on.
 The clipboard has no link or program path.
 The closed island stays a thin line; hover it to see the music
 The dock sits in the middle of this edge
@@ -661,7 +667,9 @@ Try another word, or another tab
 Turn auto-hide off
 Turn auto-hide on
 Turn off an app's banners in Windows to see it only here
+Turn off camera
 Turn on PixelPerch's taskbar to choose them here.
+Turn on camera
 Turn on location for desktop apps to see networks
 Turn on the color filter shortcut in Settings once
 Type your town to see it here

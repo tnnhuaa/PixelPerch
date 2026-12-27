@@ -252,6 +252,13 @@ Documents need Microsoft Office or LibreOffice (free) on the PC. Pictures,
 sound, video and PDF pages need nothing. Everything happens on your PC. Files
 with a password, and videos Windows can't play, can't be converted.
 
+### Quick Mirror
+
+Turn on **Quick Mirror** in **Settings, Tabs**, then click **Turn on camera**
+in the tab for a mirrored view before a call. Switching tabs, hiding the
+island or closing it stops the camera. Opening the tab again never starts it.
+The preview stays on the PC. It uses no microphone and saves no pictures.
+
 ### Quick Controls
 
 A click on a tile switches it. The **›** opens a page inside the island: Wi-Fi

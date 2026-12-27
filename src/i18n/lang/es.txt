@@ -805,3 +805,11 @@ Older days go at the next start or the next day	Pasado el plazo, se borra al rei
 2 years	2 años
 Compact status icons	Iconos de estado compactos
 Less space between the status icons, without smaller icons	Menos espacio entre los iconos de estado, sin reducir su tamaño
+Allow camera access in Windows Settings.	Permite el acceso a la cámara en Configuración de Windows.
+Camera on	Cámara activa
+Camera unavailable. Check the connection and permissions.	Cámara no disponible. Revisa la conexión y los permisos.
+Quick Mirror	Espejo rápido
+Starting camera…	Iniciando cámara…
+The camera only starts when you turn it on.	La cámara solo se inicia cuando la enciendes.
+Turn off camera	Apagar cámara
+Turn on camera	Encender cámara

@@ -805,3 +805,11 @@ Older days go at the next start or the next day	इससे पुराने 
 2 years	2 साल
 Compact status icons	सघन स्थिति आइकन
 Less space between the status icons, without smaller icons	स्थिति आइकन का आकार बदले बिना उनके बीच कम जगह
+Allow camera access in Windows Settings.	Windows सेटिंग्स में कैमरे की अनुमति दें।
+Camera on	कैमरा चालू है
+Camera unavailable. Check the connection and permissions.	कैमरा उपलब्ध नहीं है। कनेक्शन और अनुमतियाँ जाँचें।
+Quick Mirror	झटपट आईना
+Starting camera…	कैमरा चालू हो रहा है…
+The camera only starts when you turn it on.	कैमरा तभी चालू होगा जब आप इसे चालू करेंगे।
+Turn off camera	कैमरा बंद करें
+Turn on camera	कैमरा चालू करें

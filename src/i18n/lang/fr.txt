@@ -805,3 +805,11 @@ Older days go at the next start or the next day	Le reste est supprimé au redém
 2 years	2 ans
 Compact status icons	Icônes d’état compactes
 Less space between the status icons, without smaller icons	Moins d’espace entre les icônes d’état, sans réduire leur taille
+Allow camera access in Windows Settings.	Autorisez la caméra dans les paramètres Windows.
+Camera on	Caméra activée
+Camera unavailable. Check the connection and permissions.	Caméra indisponible. Vérifiez la connexion et les autorisations.
+Quick Mirror	Miroir express
+Starting camera…	Démarrage de la caméra…
+The camera only starts when you turn it on.	La caméra ne démarre que si vous l’activez.
+Turn off camera	Désactiver la caméra
+Turn on camera	Activer la caméra
