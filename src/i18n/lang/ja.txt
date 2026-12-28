@@ -813,3 +813,5 @@ Starting camera…	カメラを起動中…
 The camera only starts when you turn it on.	カメラは手動でオンにしたときだけ起動します。
 Turn off camera	カメラをオフにする
 Turn on camera	カメラをオンにする
+Hide controls in Quick Mirror	クイックミラーの操作ボタンを隠す
+Fit the island to the picture. Click the picture to turn off the camera.	映像に合わせてアイランドのサイズを調整します。映像をクリックするとカメラがオフになります。

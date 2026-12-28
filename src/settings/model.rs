@@ -529,6 +529,7 @@ pub fn pages() -> Vec<Page> {
                 .iter()
                 .filter_map(|name| PanelId::from_config_name(name).map(|id| row(id.title(), panel_words(id), Control::Panel(name))))
                 .chain([
+                    row(k!("Hide controls in Quick Mirror"), k!("Fit the island to the picture. Click the picture to turn off the camera."), toggle("island", "compact_mirror", |c| c.island.compact_mirror)).apart(),
                     row(
                         k!("Search key"),
                         k!("Opens the Search tab from any app"),
@@ -777,6 +778,19 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn compact_mirror_is_an_independent_opt_in_on_the_tabs_page() {
+        let tabs = pages().into_iter().find(|p| p.title == "Tabs").unwrap();
+        let get = tabs.rows.iter().find_map(|r| match r.control {
+            Control::Toggle { table: "island", key: "compact_mirror", get } => Some(get),
+            _ => None,
+        }).expect("compact mirror switch");
+        assert!(!get(&Config::default()));
+        let cfg = crate::config::parse("[island]\ncompact_mirror = true").unwrap();
+        assert!(get(&cfg));
+        assert!(!cfg.panels.iter().any(|name| name == "mirror"));
     }
 
     #[test]

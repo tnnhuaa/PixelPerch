@@ -813,3 +813,5 @@ Starting camera…	Đang bật camera…
 The camera only starts when you turn it on.	Camera chỉ hoạt động khi bạn chủ động bật.
 Turn off camera	Tắt camera
 Turn on camera	Bật camera
+Hide controls in Quick Mirror	Ẩn nút khi soi gương
+Fit the island to the picture. Click the picture to turn off the camera.	Notch vừa khung hình. Bấm vào ảnh để tắt camera.

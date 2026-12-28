@@ -813,3 +813,5 @@ Starting camera…	Iniciando a câmera…
 The camera only starts when you turn it on.	A câmera só é iniciada quando você a liga.
 Turn off camera	Desligar câmera
 Turn on camera	Ligar câmera
+Hide controls in Quick Mirror	Ocultar controles do Espelho rápido
+Fit the island to the picture. Click the picture to turn off the camera.	A ilha se ajusta à imagem. Clique na imagem para desligar a câmera.

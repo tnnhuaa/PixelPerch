@@ -168,6 +168,10 @@ pub trait Panel {
     fn on_open(&mut self, ctx: &mut Ctx);
     fn on_close(&mut self, ctx: &mut Ctx);
     fn draw(&mut self, p: &mut Painter, area: RectF, hits: &mut Vec<HitRegion>);
+    /// A panel may replace the tabs while showing a live picture. Returns its outer size in DIPs.
+    fn prepare_view(&mut self, _p: &mut Painter, _compact: Option<RectF>, _hits: &mut Vec<HitRegion>) -> Option<(f32, f32)> {
+        None
+    }
     fn on_action(&mut self, a: &Action, ctx: &mut Ctx) -> bool;
     fn on_event(&mut self, e: &AppEvent, ctx: &mut Ctx) -> bool;
     fn strip_indicator(&self) -> Option<StripIndicator> {

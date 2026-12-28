@@ -11,7 +11,7 @@ use windows::Win32::Graphics::Dxgi::Common::DXGI_FORMAT_B8G8R8A8_UNORM;
 use windows::core::Result;
 
 use crate::config::Rgba;
-use crate::events::AppEvent;
+use crate::events::{AppEvent, EventSender};
 use crate::i18n::tr;
 use crate::layout::RectF;
 use crate::panels::{Ctx, Panel, PanelId};
@@ -30,23 +30,24 @@ impl MirrorPanel {
         *self = Self::default();
     }
 
-    fn toggle(&mut self) {
+    fn toggle(&mut self, tx: &EventSender) {
         if self.preview.is_some() {
             self.stop();
         } else {
             self.error = None;
-            self.preview = Some(Preview::new(camera::start()));
+            self.preview = Some(Preview::new(camera::start(tx.clone())));
         }
     }
 
     fn refresh(&mut self, p: &Painter) -> Result<()> {
         let Some(preview) = &mut self.preview else { return Ok(()) };
         let Some(frame) = preview.next()? else { return Ok(()) };
+        let pixels = frame.pixels()?;
         if let Some(image) = &self.image {
             // A reader always produces the size requested at startup.
-            unsafe { image.CopyFromMemory(None, frame.pixels.as_ptr().cast(), frame.width * 4)? };
+            unsafe { image.CopyFromMemory(None, pixels.as_ptr().cast(), frame.width * 4)? };
         } else {
-            self.image = Some(upload(p, frame.width, frame.height, &frame.pixels)?);
+            self.image = Some(upload(p, frame.width, frame.height, pixels)?);
         }
         Ok(())
     }
@@ -59,23 +60,28 @@ impl Panel for MirrorPanel {
     fn on_visibility(&mut self, visible: bool) {
         if !visible { self.stop(); }
     }
-    fn tick_ms(&self) -> Option<u32> { self.preview.as_ref().map(|_| 50) }
-    fn on_event(&mut self, _: &AppEvent, _: &mut Ctx) -> bool { false }
-    fn on_action(&mut self, a: &Action, _: &mut Ctx) -> bool {
+    fn tick_ms(&self) -> Option<u32> {
+        // Poll the opening future, then only check for a stalled camera.
+        self.preview.as_ref().map(|_| if self.image.is_some() { 1000 } else { 50 })
+    }
+    fn on_event(&mut self, e: &AppEvent, _: &mut Ctx) -> bool {
+        matches!(e, AppEvent::MirrorFrame) && self.preview.as_ref().is_some_and(Preview::has_frame)
+    }
+    fn on_action(&mut self, a: &Action, ctx: &mut Ctx) -> bool {
         if *a != Action::ToggleMirror { return false; }
-        self.toggle();
+        self.toggle(ctx.tx);
         true
     }
-    fn on_key(&mut self, key: VIRTUAL_KEY, _: &mut Ctx) -> bool {
+    fn on_key(&mut self, key: VIRTUAL_KEY, ctx: &mut Ctx) -> bool {
         match key {
             VK_ESCAPE if self.preview.is_some() => self.stop(),
-            VK_RETURN | VK_SPACE => self.toggle(),
+            VK_RETURN | VK_SPACE => self.toggle(ctx.tx),
             _ => return false,
         }
         true
     }
 
-    fn draw(&mut self, p: &mut Painter, area: RectF, hits: &mut Vec<HitRegion>) {
+    fn prepare_view(&mut self, p: &mut Painter, compact: Option<RectF>, hits: &mut Vec<HitRegion>) -> Option<(f32, f32)> {
         if let Err(e) = self.refresh(p) {
             self.stop();
             self.error = Some(if e.code() == E_ACCESSDENIED {
@@ -84,6 +90,19 @@ impl Panel for MirrorPanel {
                 k!("Camera unavailable. Check the connection and permissions.")
             });
         }
+        let full = compact?;
+        let image = self.image.as_ref()?;
+        let size = unsafe { image.GetSize() };
+        let pad = 8.0;
+        let area = full.inset(pad);
+        let scale = (area.w / size.width).min(area.h / size.height);
+        let rect = RectF { x: area.x, y: area.y, w: size.width * scale, h: size.height * scale };
+        p.reflected_image(image, rect, 20.0);
+        hits.push(HitRegion { rect, action: Action::ToggleMirror, drag: false });
+        Some((rect.w + 2.0 * rect.x, rect.h + 2.0 * pad))
+    }
+
+    fn draw(&mut self, p: &mut Painter, area: RectF, hits: &mut Vec<HitRegion>) {
         let (status, label) = match (self.error, &self.preview, &self.image) {
             (Some(reason), _, _) => (tr(reason), tr("Try again")),
             (_, None, _) => (tr("Quick Mirror"), tr("Turn on camera")),
@@ -136,7 +155,10 @@ mod tests {
         let dev = shot::device();
         let mut hits = Vec::new();
         let area = RectF { x: 16.0, y: 46.0, w: 464.0, h: 198.0 };
-        shot::drawn(&dev, (496, 260), 1.0, (0, 0), crate::config::Rgba(0, 0, 0, 255), |p| panel.draw(p, area, &mut hits));
+        shot::drawn(&dev, (496, 260), 1.0, (0, 0), crate::config::Rgba(0, 0, 0, 255), |p| {
+            assert!(panel.prepare_view(p, None, &mut hits).is_none());
+            panel.draw(p, area, &mut hits);
+        });
         assert_eq!(panel.tick_ms(), None);
         assert_eq!(hits.len(), 1);
         assert_eq!(hits[0].action, Action::ToggleMirror);
@@ -176,11 +198,54 @@ mod tests {
     }
 
     #[test]
+    fn compact_mirror_fits_the_picture_and_clicking_it_stops_the_preview() {
+        let full = RectF { x: 12.0, y: 0.0, w: 496.0, h: 260.0 };
+        let dev = shot::device();
+        shot::drawn(&dev, (520, 260), 1.0, (0, 0), Rgba(0, 0, 0, 255), |p| {
+            let mut panel = MirrorPanel::default();
+            let mut hits = Vec::new();
+            assert!(panel.prepare_view(p, Some(full), &mut hits).is_none());
+            assert!(hits.is_empty());
+            for (w, h) in [(480, 270), (320, 240), (240, 320), (480, 120)] {
+                panel.preview = Some(Preview::new(std::future::pending()));
+                panel.image = Some(shot::landscape(p, w, h, 1));
+                let (width, height) = panel.prepare_view(p, Some(full), &mut hits).expect("live preview");
+                assert!(width <= 520.0 && height <= 260.0);
+                assert_eq!(hits.len(), 1);
+                let hit = hits.pop().unwrap();
+                assert_eq!(hit.action, Action::ToggleMirror);
+                let r = hit.rect;
+                assert!((r.w / r.h - w as f32 / h as f32).abs() < 0.001);
+                assert!((r.x * 2.0 + r.w - width).abs() < 0.01);
+                assert!((r.y * 2.0 + r.h - height).abs() < 0.01);
+                assert!(r.y <= 10.0 && r.x - full.x <= 10.0);
+                let (tx, _rx) = EventSender::new(Default::default());
+                panel.toggle(&tx);
+                assert!(panel.prepare_view(p, Some(full), &mut hits).is_none());
+                assert_eq!(panel.tick_ms(), None);
+            }
+        });
+    }
+
+    #[test]
+    fn a_live_picture_does_not_need_a_fast_redraw_timer() {
+        shot::drawn(&shot::device(), (40, 40), 1.0, (0, 0), Rgba(0, 0, 0, 255), |p| {
+            let panel = MirrorPanel {
+                preview: Some(Preview::new(std::future::pending())),
+                image: Some(shot::landscape(p, 40, 40, 1)),
+                error: None,
+            };
+            assert!(panel.tick_ms().unwrap() >= 1000);
+        });
+    }
+
+    #[test]
     fn cancelling_before_the_first_draw_drops_the_pending_start() {
         let mut panel = MirrorPanel::default();
-        panel.toggle();
+        let (tx, _rx) = EventSender::new(Default::default());
+        panel.toggle(&tx);
         assert!(panel.tick_ms().is_some());
-        panel.toggle();
+        panel.toggle(&tx);
         assert!(panel.preview.is_none() && panel.image.is_none());
         assert_eq!(panel.tick_ms(), None);
     }
@@ -193,12 +258,33 @@ mod tests {
         };
         let mut hits = Vec::new();
         let area = RectF { x: 0.0, y: 0.0, w: 464.0, h: 198.0 };
-        shot::drawn(&shot::device(), (464, 198), 1.0, (0, 0), Rgba(0, 0, 0, 255), |p| panel.draw(p, area, &mut hits));
+        shot::drawn(&shot::device(), (464, 198), 1.0, (0, 0), Rgba(0, 0, 0, 255), |p| {
+            assert!(panel.prepare_view(p, None, &mut hits).is_none());
+            panel.draw(p, area, &mut hits);
+        });
         assert!(panel.error.is_some());
         assert_eq!(panel.tick_ms(), None);
         assert_eq!(hits[0].action, Action::ToggleMirror);
         panel.stop();
         assert!(panel.error.is_none());
+    }
+
+    #[test]
+    #[ignore = "draws the camera-only layout using a landscape"]
+    fn picture_compact_mirror() {
+        for (name, w, h) in [("compact-wide", 480, 270), ("compact-classic", 320, 240), ("compact-tall", 240, 320)] {
+            let full = RectF { x: 0.0, y: 0.0, w: 536.0, h: 260.0 };
+            let width = (244.0 * w as f32 / h as f32 + 16.0).ceil() as u32;
+            shot::clear(name, width, 260, |p| {
+                let mut panel = MirrorPanel {
+                    preview: Some(Preview::new(std::future::pending())),
+                    image: Some(shot::landscape(p, w, h, 1)),
+                    error: None,
+                };
+                let (cw, ch) = panel.prepare_view(p, Some(full), &mut Vec::new()).unwrap();
+                assert_eq!((cw.ceil() as u32, ch.round() as u32), (width, 260));
+            });
+        }
     }
 
     #[test]
@@ -223,6 +309,7 @@ mod tests {
                 } else if name == "mirror-denied" {
                     panel.preview = Some(Preview::new(std::future::ready(Err(E_ACCESSDENIED.into()))));
                 }
+                assert!(panel.prepare_view(p, None, &mut hits).is_none());
                 panel.draw(p, area, &mut hits);
                 assert_eq!(hits.last().unwrap().action, Action::ToggleMirror);
                 panel.on_visibility(false);

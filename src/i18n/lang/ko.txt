@@ -813,3 +813,5 @@ Starting camera…	카메라 시작 중…
 The camera only starts when you turn it on.	카메라는 직접 켤 때만 작동합니다.
 Turn off camera	카메라 끄기
 Turn on camera	카메라 켜기
+Hide controls in Quick Mirror	빠른 거울의 조작 버튼 숨기기
+Fit the island to the picture. Click the picture to turn off the camera.	화면에 맞게 아일랜드 크기를 조절합니다. 화면을 클릭하면 카메라가 꺼집니다.

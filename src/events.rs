@@ -50,6 +50,7 @@ pub const WM_APP_BIN_FULL: u32 = WM_APP + 18;
 
 #[derive(Debug)]
 pub enum AppEvent {
+    MirrorFrame,
     ConfigChanged,
     /// A bar along a screen edge took, moved or gave back its space.
     WorkArea,

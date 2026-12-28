@@ -185,6 +185,7 @@ pub struct App {
     window_rect: RectI,
     /// Where the island is heading (physical px).
     target_rect: RectI,
+    compact_size: Option<(f32, f32)>,
     /// An interrupted spring also posts a completion. Only the last one can restore the clip.
     shape_animations: usize,
     shrinking: bool,
@@ -277,6 +278,14 @@ pub struct App {
 /// line only shows the music colour, so it redraws just when that changes.
 fn needs_redraw(size: SizeClass, changed: bool, before: Option<crate::config::Rgba>, after: Option<crate::config::Rgba>) -> bool {
     changed && (size != SizeClass::Slim || before != after)
+}
+
+fn fit_preview(target: RectI, scale: f32, compact: Option<(f32, f32)>) -> RectI {
+    let Some((w, h)) = compact else { return target };
+    let width = ((w * scale).round() as i32).min(target.width());
+    let height = ((h * scale).round() as i32).min(target.height());
+    let left = target.left + (target.width() - width) / 2;
+    RectI { left, right: left + width, top: target.top, bottom: target.top + height }
 }
 
 fn shape_of(island: &crate::config::IslandCfg, size: SizeClass, scale: f32) -> (f32, Option<crate::render::shoulder::Edge>, f32) {
@@ -598,6 +607,7 @@ impl App {
             dwell: HoverDwell::default(),
             window_rect: RectI::default(),
             target_rect: RectI::default(),
+            compact_size: None,
             shape_animations: 0,
             shrinking: false,
             area: RectI::default(),
@@ -1062,7 +1072,10 @@ impl App {
         let island = &self.cfg.current.island;
         let scale = self.monitor.scale;
         let area = self.island_area();
-        let target = island_rect(area, scale, island, size);
+        if size != SizeClass::Expanded {
+            self.compact_size = None;
+        }
+        let target = fit_preview(island_rect(area, scale, island, size), scale, self.compact_size);
         let (radius, hang, shoulder) = shape_of(island, size, scale);
         let seen = !unseen(size, self.is_live(), island.idle);
         let tsize = Vector2 { x: target.width() as f32, y: target.height() as f32 };
@@ -1161,7 +1174,8 @@ impl App {
     fn sync_closed_input(&mut self, allow_region: bool) {
         let hwnd = self.hwnd();
         let through = self.size != SizeClass::Expanded && !(allow_region && self.takes_clicks());
-        let region = (!through && self.size != SizeClass::Expanded).then(|| island_region(self.target_rect, self.window_rect));
+        let region = (!through && (self.size != SizeClass::Expanded || self.compact_size.is_some()))
+            .then(|| island_region(self.target_rect, self.window_rect));
         overlay::set_click_through(hwnd, through);
         overlay::set_region(hwnd, region);
     }
@@ -1217,10 +1231,16 @@ impl App {
         let clock_on = self.cfg.current.music.clock;
         let date = self.cfg.current.island.clock_date;
         let clock_scale = self.cfg.current.island.clock_scale();
+        let compact = self.cfg.current.island.compact_mirror.then_some(full);
+        let mut fitted = None;
         let panels = &mut self.panels;
         let mut hits = Vec::new();
         let mut shapes = Vec::new();
         let res = draw_on(self.visual.content_surface(), &self.dev.dwrite, &self.text, &theme, self.monitor.scale, |p| {
+            if size == SizeClass::Expanded {
+                fitted = panels[active].prepare_view(p, compact, &mut hits);
+                if fitted.is_some() { return; }
+            }
             if crate::i18n::rtl() {
                 p.mirror(cw);
             }
@@ -1286,7 +1306,14 @@ impl App {
         let seen = crate::ui::scroll::take();
         self.hits = hits;
         let slide = std::mem::take(&mut self.slide_tab_dot);
-        let dot = (size == SizeClass::Expanded).then(|| tab_dot_rect(full, order.len(), active, crate::i18n::rtl().then_some(cw)));
+        if self.compact_size != fitted {
+            self.compact_size = fitted;
+            // Move the clip and input region together, without animating the old content.
+            if let Err(e) = self.place(size, false) {
+                log::debug(&format!("fit preview failed: {e}"));
+            }
+        }
+        let dot = (size == SizeClass::Expanded && fitted.is_none()).then(|| tab_dot_rect(full, order.len(), active, crate::i18n::rtl().then_some(cw)));
         self.sync_tab_dot(dot, theme.text, slide);
         self.hover.set_shapes(shapes);
         // What is under a pointer that stands still may have changed.
@@ -1397,7 +1424,7 @@ impl App {
         if self.size != SizeClass::Expanded {
             self.hover.set_pointer(None);
         }
-        let (cw, ch) = island_size_dip(&self.cfg.current.island, self.size);
+        let (cw, ch) = self.compact_size.unwrap_or_else(|| island_size_dip(&self.cfg.current.island, self.size));
         self.hover.set_area(RectF { x: 0.0, y: 0.0, w: cw, h: ch });
         if !self.hover.sync(&self.hits) {
             return;
@@ -1759,6 +1786,13 @@ impl App {
             self.route_to_panels(&e);
         }
         match e {
+            AppEvent::MirrorFrame => {
+                if self.size == SizeClass::Expanded && self.panels[self.active].id() == PanelId::Mirror
+                    && self.with_active(|p, ctx| p.on_event(&e, ctx))
+                {
+                    self.redraw();
+                }
+            }
             AppEvent::ConfigChanged => self.reload_config(),
             AppEvent::WorkArea => {
                 self.follow_work_area();
@@ -3552,6 +3586,21 @@ mod tests {
         assert_eq!(music_colour(c, true, SizeClass::Expanded), None, "open, the text must stay easy to read");
         assert_eq!(music_colour(c, false, SizeClass::Collapsed), None, "not chosen");
         assert_eq!(music_colour(None, true, SizeClass::Collapsed), None);
+    }
+
+    #[test]
+    fn the_camera_only_notch_is_centred_and_releases_the_empty_margins() {
+        let screen = RectI { left: -1920, top: 42, right: 0, bottom: 1122 };
+        for scale in [1.0, 1.25, 1.5, 2.0] {
+            let normal = island_rect(screen, scale, &crate::config::IslandCfg::default(), SizeClass::Expanded);
+            let tight = fit_preview(normal, scale, Some((364.0, 240.0)));
+            assert_eq!(tight.width(), (364.0 * scale).round() as i32);
+            assert_eq!(tight.height(), (240.0 * scale).round() as i32);
+            assert_eq!(tight.top, normal.top);
+            assert!((tight.left + tight.right - screen.left - screen.right).abs() <= 1);
+            assert!(!tight.contains(normal.left + 1, normal.top + 20));
+            assert_eq!(fit_preview(normal, scale, None), normal);
+        }
     }
 
     #[test]

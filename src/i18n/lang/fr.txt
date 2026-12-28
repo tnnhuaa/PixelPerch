@@ -813,3 +813,5 @@ Starting camera…	Démarrage de la caméra…
 The camera only starts when you turn it on.	La caméra ne démarre que si vous l’activez.
 Turn off camera	Désactiver la caméra
 Turn on camera	Activer la caméra
+Hide controls in Quick Mirror	Masquer les commandes du miroir
+Fit the island to the picture. Click the picture to turn off the camera.	L’îlot s’adapte à l’image. Cliquez sur celle-ci pour éteindre la caméra.

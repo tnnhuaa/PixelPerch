@@ -813,3 +813,5 @@ Starting camera…	正在启动摄像头…
 The camera only starts when you turn it on.	只有手动开启时才会启动摄像头。
 Turn off camera	关闭摄像头
 Turn on camera	开启摄像头
+Hide controls in Quick Mirror	隐藏随身镜控件
+Fit the island to the picture. Click the picture to turn off the camera.	灵动岛会自动贴合画面。点击画面即可关闭摄像头。

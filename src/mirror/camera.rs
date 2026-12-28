@@ -15,14 +15,32 @@ use windows::Media::Capture::{
     MediaStreamType, StreamingCaptureMode,
 };
 use windows::Media::MediaProperties::MediaEncodingSubtypes;
-use windows::Storage::Streams::{Buffer, DataReader};
+use windows::Storage::Streams::Buffer;
 use windows::Win32::Foundation::{E_FAIL, E_INVALIDARG};
-use windows::core::Result;
+use windows::Win32::System::WinRT::IBufferByteAccess;
+use windows::core::{Interface, Result};
 
 pub struct Frame {
     pub width: u32,
     pub height: u32,
-    pub pixels: Vec<u8>,
+    buffer: Buffer,
+    access: IBufferByteAccess,
+}
+
+impl Frame {
+    fn new(width: u32, height: u32) -> Result<Self> {
+        let buffer = Buffer::Create(width * height * 4)?;
+        Ok(Self { width, height, access: buffer.cast()?, buffer })
+    }
+
+    pub fn pixels(&self) -> Result<&[u8]> {
+        let len = self.buffer.Length()?;
+        if len != self.width * self.height * 4 { return Err(E_INVALIDARG.into()); }
+        // This private buffer is written synchronously only on the UI thread, between borrows.
+        let ptr = unsafe { self.access.Buffer()? };
+        if ptr.is_null() { return Err(E_FAIL.into()); }
+        Ok(unsafe { std::slice::from_raw_parts(ptr, len as usize) })
+    }
 }
 
 struct Camera(MediaCapture);
@@ -38,7 +56,6 @@ pub struct Stream {
     token: i64,
     ready: Arc<AtomicBool>,
     _camera: Camera,
-    buffer: Buffer,
     frame: Frame,
 }
 
@@ -58,7 +75,7 @@ fn preview_size(w: u32, h: u32) -> Result<BitmapSize> {
 }
 
 // Initialize on the UI apartment for the Windows consent dialog. Never wait on it.
-pub async fn start() -> Result<Stream> {
+pub async fn start(tx: crate::events::EventSender) -> Result<Stream> {
     let settings = MediaCaptureInitializationSettings::new()?;
     settings.SetStreamingCaptureMode(StreamingCaptureMode::Video)?;
     settings.SetSharingMode(MediaCaptureSharingMode::SharedReadOnly)?;
@@ -78,17 +95,22 @@ pub async fn start() -> Result<Stream> {
     }).min_by_key(|(rank, _)| *rank).ok_or(E_FAIL)?.1;
     let format = source.CurrentFormat()?.VideoFormat()?;
     let size = preview_size(format.Width()?, format.Height()?)?;
-    let bytes = size.Width * size.Height * 4;
-    let buffer = Buffer::Create(bytes)?;
-    let frame = Frame { width: size.Width, height: size.Height, pixels: vec![0; bytes as usize] };
+    let frame = Frame::new(size.Width, size.Height)?;
     let reader = camera.0.CreateFrameReaderWithSubtypeAndSizeAsync(&source, &MediaEncodingSubtypes::Bgra8()?, size)?.await?;
     let ready = Arc::new(AtomicBool::new(false));
     let flag = ready.clone();
+    let clock = Instant::now();
+    let due = std::sync::Mutex::new(Duration::ZERO);
     let token = reader.FrameArrived(&TypedEventHandler::new(move |_, _| {
-        flag.store(true, Ordering::Relaxed);
+        // Leave at most one wakeup pending. The UI always takes the newest frame.
+        let Ok(mut next) = due.try_lock() else { return Ok(()) };
+        if !flag.load(Ordering::Relaxed) && frame_due(&mut next, clock.elapsed()) {
+            flag.store(true, Ordering::Relaxed);
+            tx.send(crate::events::AppEvent::MirrorFrame);
+        }
         Ok(())
     }))?;
-    let stream = Stream { reader, token, ready, _camera: camera, buffer, frame };
+    let stream = Stream { reader, token, ready, _camera: camera, frame };
     if stream.reader.StartAsync()?.await? != MediaFrameReaderStartStatus::Success {
         return Err(E_FAIL.into());
     }
@@ -103,6 +125,15 @@ fn acquired_frame<T>(result: Result<T>) -> Result<Option<T>> {
     }
 }
 
+fn frame_due(due: &mut Duration, now: Duration) -> bool {
+    const INTERVAL: Duration = Duration::from_nanos(1_000_000_000 / 30);
+    // Follow the cadence through small timing variations, never catch up after a stall.
+    if now + Duration::from_millis(3) < *due { return false; }
+    if now > *due + Duration::from_millis(8) { *due = now; }
+    *due += INTERVAL;
+    true
+}
+
 impl Stream {
     fn next(&mut self) -> Result<Option<&Frame>> {
         if !self.ready.swap(false, Ordering::Relaxed) { return Ok(None); }
@@ -115,13 +146,9 @@ impl Stream {
 
     fn copy(&mut self, reference: &windows::Media::Capture::Frames::MediaFrameReference) -> Result<()> {
         let bitmap = reference.VideoMediaFrame()?.SoftwareBitmap()?;
-        let result = bitmap.CopyToBuffer(&self.buffer);
+        let result = bitmap.CopyToBuffer(&self.frame.buffer);
         let _ = bitmap.Close();
-        result?;
-        let data = DataReader::FromBuffer(&self.buffer)?;
-        data.ReadBytes(&mut self.frame.pixels)?;
-        data.DetachBuffer()?;
-        Ok(())
+        result
     }
 }
 
@@ -140,7 +167,10 @@ impl Preview {
         Self { state: State::Opening(Box::pin(start)), last: Instant::now() }
     }
 
-    // The panel's timer polls only while visible. Late completions have no path back to a closed tab.
+    pub fn has_frame(&self) -> bool {
+        matches!(&self.state, State::Running(s) if s.ready.load(Ordering::Relaxed))
+    }
+
     pub fn next(&mut self) -> Result<Option<&Frame>> {
         if self.last.elapsed() > Duration::from_secs(10) { return Err(E_FAIL.into()); }
         if let State::Opening(future) = &mut self.state {
@@ -158,6 +188,41 @@ impl Preview {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn preview_uses_the_windows_buffer_without_a_second_pixel_copy() -> Result<()> {
+        use windows::Win32::System::Com::{CoInitializeEx, CoUninitialize, COINIT_MULTITHREADED};
+        unsafe { CoInitializeEx(None, COINIT_MULTITHREADED).ok()? };
+        {
+            let frame = Frame::new(2, 2)?;
+            let ptr = unsafe { frame.access.Buffer()? };
+            assert!(!ptr.is_null());
+            unsafe { ptr.write_bytes(42, 16) };
+            frame.buffer.SetLength(16)?;
+            let bytes = frame.pixels()?;
+            assert_eq!(bytes, &[42; 16]);
+            assert_eq!(bytes.as_ptr(), ptr.cast_const());
+            frame.buffer.SetLength(12)?;
+            assert!(frame.pixels().is_err());
+        }
+        unsafe { CoUninitialize() };
+        Ok(())
+    }
+
+    #[test]
+    fn limit_fast_cameras_without_halving_a_jittery_30_fps_stream() {
+        for fps in [15, 30, 60, 120] {
+            let mut due = Duration::ZERO;
+            let accepted = (0..fps * 10).filter(|&i| {
+                let at = Duration::from_micros(i * 1_000_000 / fps + (i % 2) * 1200);
+                frame_due(&mut due, at)
+            }).count();
+            assert_eq!(accepted, fps.min(30) as usize * 10);
+        }
+        let mut due = Duration::ZERO;
+        assert!(frame_due(&mut due, Duration::from_secs(2)));
+        assert!(!frame_due(&mut due, Duration::from_millis(2001)));
+    }
 
     #[test]
     fn missing_frame_is_not_an_error() {

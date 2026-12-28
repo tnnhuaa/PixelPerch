@@ -813,3 +813,5 @@ Starting camera…	कैमरा चालू हो रहा है…
 The camera only starts when you turn it on.	कैमरा तभी चालू होगा जब आप इसे चालू करेंगे।
 Turn off camera	कैमरा बंद करें
 Turn on camera	कैमरा चालू करें
+Hide controls in Quick Mirror	झटपट आईने के नियंत्रण छिपाएँ
+Fit the island to the picture. Click the picture to turn off the camera.	आइलैंड को तस्वीर के आकार में दिखाएँ। कैमरा बंद करने के लिए तस्वीर पर क्लिक करें।

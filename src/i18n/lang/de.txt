@@ -813,3 +813,5 @@ Starting camera…	Kamera wird gestartet…
 The camera only starts when you turn it on.	Die Kamera startet nur, wenn du sie einschaltest.
 Turn off camera	Kamera ausschalten
 Turn on camera	Kamera einschalten
+Hide controls in Quick Mirror	Bedienelemente im Spiegel ausblenden
+Fit the island to the picture. Click the picture to turn off the camera.	Die Insel passt sich dem Bild an. Ein Klick aufs Bild schaltet die Kamera aus.

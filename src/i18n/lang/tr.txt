@@ -813,3 +813,5 @@ Starting camera…	Kamera başlatılıyor…
 The camera only starts when you turn it on.	Kamera yalnızca siz açtığınızda çalışır.
 Turn off camera	Kamerayı kapat
 Turn on camera	Kamerayı aç
+Hide controls in Quick Mirror	Hızlı ayna kontrollerini gizle
+Fit the island to the picture. Click the picture to turn off the camera.	Ada görüntüye sığar. Kamerayı kapatmak için görüntüye tıklayın.

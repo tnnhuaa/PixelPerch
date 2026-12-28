@@ -814,3 +814,5 @@ Starting camera…	המצלמה מופעלת…
 The camera only starts when you turn it on.	המצלמה תפעל רק לאחר הפעלה ידנית.
 Turn off camera	כיבוי המצלמה
 Turn on camera	הפעלת המצלמה
+Hide controls in Quick Mirror	הסתרת הפקדים במראה המהירה
+Fit the island to the picture. Click the picture to turn off the camera.	האי יתאים לגודל התמונה. לחיצה על התמונה תכבה את המצלמה.

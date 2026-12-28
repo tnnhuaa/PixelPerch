@@ -259,6 +259,10 @@ in the tab for a mirrored view before a call. Switching tabs, hiding the
 island or closing it stops the camera. Opening the tab again never starts it.
 The preview stays on the PC. It uses no microphone and saves no pictures.
 
+Choose **Hide controls in Quick Mirror** under **Settings, Tabs** to fit the
+island around the picture while the camera is on. Click the picture to stop
+and bring the tabs back. Leave this option off for the side button.
+
 ### Quick Controls
 
 A click on a tile switches it. The **›** opens a page inside the island: Wi-Fi

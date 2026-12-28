@@ -813,3 +813,5 @@ Starting camera…	Iniciando cámara…
 The camera only starts when you turn it on.	La cámara solo se inicia cuando la enciendes.
 Turn off camera	Apagar cámara
 Turn on camera	Encender cámara
+Hide controls in Quick Mirror	Ocultar controles en Espejo rápido
+Fit the island to the picture. Click the picture to turn off the camera.	La isla se ajusta a la imagen. Haz clic en ella para apagar la cámara.

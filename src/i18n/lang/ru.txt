@@ -813,3 +813,5 @@ Starting camera…	Запуск камеры…
 The camera only starts when you turn it on.	Камера запускается только при включении вручную.
 Turn off camera	Выключить камеру
 Turn on camera	Включить камеру
+Hide controls in Quick Mirror	Скрыть кнопки зеркала
+Fit the island to the picture. Click the picture to turn off the camera.	Островок подстроится под изображение. Нажмите на него, чтобы выключить камеру.

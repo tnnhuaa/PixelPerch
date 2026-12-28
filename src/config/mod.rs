@@ -193,6 +193,7 @@ pub struct IslandCfg {
     pub opacity: Option<f32>,
     /// The closed island stays a thin line while music plays too.
     pub music_line: bool,
+    pub compact_mirror: bool,
     /// While music plays, the closed island is wider and shows the song's
     /// title and artist between the cover and the bars (#47).
     pub music_title: bool,
@@ -239,6 +240,7 @@ impl Default for IslandCfg {
             solid: false,
             opacity: None,
             music_line: false,
+            compact_mirror: false,
             music_title: false,
             reserve: false,
             clock_size: CLOCK_SIZE_MIN,

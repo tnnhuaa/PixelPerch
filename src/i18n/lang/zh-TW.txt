@@ -813,3 +813,5 @@ Starting camera…	正在啟動相機…
 The camera only starts when you turn it on.	只有在手動開啟時才會啟動相機。
 Turn off camera	關閉相機
 Turn on camera	開啟相機
+Hide controls in Quick Mirror	隱藏隨身鏡控制項
+Fit the island to the picture. Click the picture to turn off the camera.	動態島會自動貼合畫面。點一下畫面即可關閉相機。
